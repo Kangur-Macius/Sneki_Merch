@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1113">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Store Visits">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Store Visit Log</title>
+<meta name="claude:search" content="A mobile app for a sales rep to log retail store calls. The rep picks a store, records the date, person spoken to, tasks completed, stock issues, orders, competitor activity, notes, photos and follow-up actions, then reviews visit history and open follow-ups. Dark, phone-style layout with bottom tabs, like a field sales CRM or call report form.">
+<style>
+:root{color-scheme:dark;--bg:#0f1113;--card:#1a1d21;--card2:#23272c;--line:#30353b;--text:#eef0f2;--muted:#9aa3ab;--acc:#44d62c;--acc-ink:#0b1a07;--warn:#ffb020;--bad:#ff5a5f;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header.top{position:sticky;top:0;z-index:5;background:rgba(15,17,19,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:20px;margin:0}
+header .sub{font-size:13px;color:var(--muted)}
+main{padding:12px 12px calc(92px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.view{display:none}.view.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card>h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 6px}
+label.f{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted);margin:12px 0 5px}
+label.f:first-of-type{margin-top:4px}
+.req{color:var(--acc)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none;-webkit-appearance:none;appearance:none;min-height:46px}
+input[type=date],input[type=time]{display:block}
+input::-webkit-date-and-time-value{text-align:left}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239aa3ab' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:36px}
+textarea{min-height:84px;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.link{background:none;border:0;color:var(--acc);font:inherit;font-size:13px;font-weight:600;padding:0;cursor:pointer}
+.hint{font-size:13px;color:var(--muted);margin-top:8px;line-height:1.45}
+.hint:empty{display:none}
+.hint b{color:var(--warn);font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.chip{cursor:pointer;display:block;min-width:0}
+.chip input{position:absolute;opacity:0;pointer-events:none;width:0;height:0;min-height:0}
+.chip span{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;height:100%;min-height:46px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:14px;line-height:1.25;user-select:none}
+.chip input:checked+span{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+.switch{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:15px}
+.switch input{width:52px;height:30px;min-height:30px;border-radius:999px;padding:0;position:relative;background:var(--card2);cursor:pointer;flex:none}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:.2s}
+.switch input:checked{background:var(--acc);border-color:var(--acc)}
+.switch input:checked::after{left:25px;background:#fff}
+.seg{display:flex;gap:6px;margin-top:6px}
+.seg button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font:inherit;font-weight:600}
+.seg button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.fu-row{display:grid;grid-template-columns:1fr 44px;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.fu-row:first-child{border-top:0;padding-top:0}
+.fu-row .fu-text{grid-column:1/3}
+.icon-btn{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-size:16px}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.thumbs:empty{display:none}
+.thumb{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-weight:600;border-radius:12px;padding:13px 16px;background:var(--card2);color:var(--text);border:1px solid var(--line);cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.block{width:100%}
+.btn.small{padding:8px 12px;font-size:14px;border-radius:10px}
+.btn.danger{color:var(--bad)}
+.actions{display:flex;gap:10px;margin:4px 0 12px}
+.actions .btn{flex:1}
+.overview{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.ov{text-align:left;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:12px;padding:10px 12px;color:var(--text);font:inherit;cursor:pointer}
+.ov.ok{border-left-color:var(--acc)}.ov.warn{border-left-color:var(--warn)}.ov.bad{border-left-color:var(--bad)}
+.ov.sel{background:var(--card2);border-color:var(--acc)}
+.ov-name{font-weight:600;font-size:14px;line-height:1.25}
+.ov-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.filters{display:flex;gap:8px;margin-bottom:12px}
+.filters select{flex:0 0 44%}
+details.visit{padding:0}
+details.visit summary{list-style:none;padding:13px 14px;cursor:pointer}
+details.visit summary::-webkit-details-marker{display:none}
+.v-top{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.v-date{color:var(--muted);font-weight:500;font-size:14px;white-space:nowrap}
+.v-sub{font-size:14px;color:var(--muted);margin-top:3px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.badge{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+.badge.g{color:var(--acc);border-color:rgba(68,214,44,.4)}
+.badge.y{color:var(--warn);border-color:rgba(255,176,32,.4)}
+.v-body{padding:0 14px 14px;border-top:1px solid var(--line)}
+.v-sec{margin-top:12px}
+.v-sec h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 3px}
+.v-sec p,.v-sec ul{margin:0;white-space:pre-wrap;font-size:15px}
+.v-sec ul{padding-left:18px;white-space:normal}
+.v-photos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.v-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:zoom-in}
+.v-actions{display:flex;gap:8px;margin-top:14px}
+.v-actions .btn{flex:1}
+.fu-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
+.fu-item+.fu-item{border-top:1px solid var(--line)}
+.fu-item input{width:24px;height:24px;min-height:24px;padding:0;border-radius:6px;margin-top:1px;flex:none;position:relative;cursor:pointer}
+.fu-item input:checked{background:var(--acc);border-color:var(--acc)}
+.fu-item input:checked::after{content:"";position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid var(--acc-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.fu-item.done .fu-t{text-decoration:line-through;color:var(--muted)}
+.fu-meta{font-size:13px;color:var(--muted);margin-top:2px}
+.fu-meta .od{color:var(--bad);font-weight:600}.fu-meta .dt{color:var(--warn);font-weight:600}
+.list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.list-item button{background:none;border:0;color:var(--bad);font-size:14px;padding:4px 8px}
+.add-row{display:flex;gap:8px;margin-top:10px}
+.add-row .btn{flex:none}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:15px}
+.stack>.btn{margin-top:8px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(20,22,25,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav.tabs button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:11px;font-weight:600;padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;cursor:pointer}
+nav.tabs svg{width:24px;height:24px}
+nav.tabs button.active{color:var(--acc)}
+.tab-badge{position:absolute;top:4px;left:calc(50% + 6px);background:var(--bad);color:#fff;font-size:10px;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.tab-badge:empty{display:none}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#fff;color:#111;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+#viewer.show{display:flex}
+#viewer img{max-width:100%;max-height:100%;border-radius:8px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:40;padding:20px}
+.dlg-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:420px}
+.dlg-box p{margin:0 0 14px;font-size:16px;line-height:1.45}
+#dlg-text{min-height:240px;margin-bottom:12px;font-size:13px}
+.dlg-btns{display:flex;gap:10px}.dlg-btns .btn{flex:1}
+.btn.primary.dangerous{background:var(--bad);border-color:var(--bad);color:#fff}
+.start-btn{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;padding:18px 16px;border-radius:16px;border:2px solid var(--acc);background:var(--acc);color:var(--acc-ink);font:inherit;cursor:pointer;margin-bottom:4px}
+.start-btn .sb-main{font-size:20px;font-weight:700;display:flex;align-items:center;gap:9px}
+.start-btn .sb-sub{font-size:13px;font-weight:600;opacity:.8;text-align:center}
+.start-btn.running{background:var(--card);color:var(--text);cursor:default}
+.start-btn.running .sb-main::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--acc);animation:pulse 1.4s infinite}
+.start-btn.running .sb-sub{color:var(--muted);opacity:1}
+.start-btn.done{background:var(--card);color:var(--text);border:1px solid var(--line);cursor:default}
+.start-btn.done .sb-sub{color:var(--muted);opacity:1}
+@keyframes pulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.start-btn.running .sb-main::before{animation:none}}
+.time-link-wrap{text-align:center;margin-bottom:8px}
+.time-link-wrap .link{padding:8px 12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="title">New Visit</h1>
+  <span class="sub" id="hdr-sub"></span>
+</header>
+
+<main>
+<!-- ============ NEW / EDIT VISIT ============ -->
+<section id="view-new" class="view active">
+<form id="visit-form" autocomplete="off" onsubmit="return false">
+
+  <button type="button" class="start-btn" id="btn-start"><span class="sb-main" id="sb-main">Start Visit</span><span class="sb-sub" id="sb-sub">Tap when you arrive – records date and start time</span></button>
+  <div class="time-link-wrap"><button type="button" class="link" id="btn-times">Adjust times</button></div>
+
+  <div class="card" id="time-edit" hidden>
+    <h2>Visit times</h2>
+    <label class="f" for="f-date">Date</label>
+    <input type="date" id="f-date">
+    <div class="row">
+      <div><label class="f" for="f-in">Start</label><input type="time" id="f-in"></div>
+      <div><label class="f" for="f-out">End</label><input type="time" id="f-out"></div>
+    </div>
+    <div class="hint">End time is recorded automatically when you save. Only fill it in to correct it, or to log a past visit.</div>
+  </div>
+
+  <div class="card">
+    <h2>Visit</h2>
+    <label class="f" for="f-store">Store <span class="req">required</span></label>
+    <select id="f-store"></select>
+    <div class="hint" id="store-hint"></div>
+
+    <label class="f" for="f-type">Visit type</label>
+    <select id="f-type"></select>
+  </div>
+
+  <div class="card">
+    <h2>Contact</h2>
+    <label class="f" for="f-contact">Person spoken to <span class="req">required</span></label>
+    <input type="text" id="f-contact" list="contacts" placeholder="Name" autocapitalize="words">
+    <datalist id="contacts"></datalist>
+
+    <label class="f" for="f-role">Role</label>
+    <select id="f-role"></select>
+  </div>
+
+  <div class="card">
+    <h2>Tasks completed</h2>
+    <div class="chips" id="f-tasks"></div>
+    <label class="f" for="f-other">Other tasks</label>
+    <input type="text" id="f-other" placeholder="Anything not listed above">
+  </div>
+
+  <div class="card">
+    <h2>Stock &amp; display</h2>
+    <label class="f" for="f-stock">Out of stock / low stock items</label>
+    <textarea id="f-stock" placeholder="SKU / product and qty on hand"></textarea>
+
+    <label class="f" for="f-demo">Demo units working?</label>
+    <select id="f-demo">
+      <option value="">Not checked</option>
+      <option>Yes – all working</option>
+      <option>Some faulty</option>
+      <option>Missing / not on display</option>
+      <option>N/A</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <h2>Order</h2>
+    <label class="switch">Order taken <input type="checkbox" id="f-order"></label>
+    <div id="order-fields" hidden>
+      <div class="row">
+        <div>
+          <label class="f" for="f-value">Value ($)</label>
+          <input type="number" id="f-value" inputmode="decimal" step="0.01" min="0" placeholder="0.00">
+        </div>
+        <div>
+          <label class="f" for="f-ref">PO / reference</label>
+          <input type="text" id="f-ref" placeholder="Optional">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Market &amp; notes</h2>
+    <label class="f" for="f-comp">Competitor activity</label>
+    <textarea id="f-comp" placeholder="Promos, new displays, pricing, range changes"></textarea>
+
+    <label class="f" for="f-notes">Discussion / notes</label>
+    <textarea id="f-notes" placeholder="Key points, feedback from store, issues raised"></textarea>
+  </div>
+
+  <div class="card">
+    <h2>Follow-up actions</h2>
+    <div id="f-fu"></div>
+    <button type="button" class="btn small" id="add-fu" style="margin-top:10px">+ Add action</button>
+  </div>
+
+  <div class="card">
+    <h2>Photos</h2>
+    <label class="btn small" style="margin-top:4px">
+      + Add photo
+      <input type="file" id="f-photos" accept="image/*" multiple hidden>
+    </label>
+    <div class="thumbs" id="f-thumbs"></div>
+  </div>
+
+  <div class="card">
+    <h2>Wrap-up</h2>
+    <label class="f">How did the visit go?</label>
+    <div class="seg" id="f-rating">
+      <button type="button" data-r="1">1</button><button type="button" data-r="2">2</button><button type="button" data-r="3">3</button><button type="button" data-r="4">4</button><button type="button" data-r="5">5</button>
+    </div>
+    <label class="f" for="f-next">Next visit</label>
+    <input type="date" id="f-next">
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn" id="btn-clear">Clear</button>
+    <button type="button" class="btn primary" id="btn-save">Save Visit</button>
+  </div>
+</form>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section id="view-history" class="view">
+  <div class="overview" id="overview"></div>
+  <div class="filters">
+    <select id="h-store"></select>
+    <input type="search" id="h-search" placeholder="Search notes, names…">
+  </div>
+  <div id="history-list"></div>
+</section>
+
+<!-- ============ FOLLOW-UPS ============ -->
+<section id="view-follow" class="view">
+  <label class="switch card" style="padding:12px 14px">Show completed <input type="checkbox" id="fu-showdone"></label>
+  <div id="fu-list"></div>
+</section>
+
+<!-- ============ SETTINGS ============ -->
+<section id="view-settings" class="view">
+  <div class="card">
+    <h2>Rep</h2>
+    <label class="f" for="s-rep">Your name (shown on shared reports)</label>
+    <input type="text" id="s-rep" placeholder="Name" autocapitalize="words">
+  </div>
+  <div class="card">
+    <h2>Stores</h2>
+    <div id="s-stores"></div>
+    <div class="add-row"><input type="text" id="s-store-new" placeholder="e.g. JB - Chatswood"><button type="button" class="btn small primary" id="s-store-add">Add</button></div>
+  </div>
+  <div class="card">
+    <h2>Task list</h2>
+    <div id="s-tasks"></div>
+    <div class="add-row"><input type="text" id="s-task-new" placeholder="New task"><button type="button" class="btn small primary" id="s-task-add">Add</button></div>
+  </div>
+  <div class="card stack">
+    <h2>Data</h2>
+    <div class="hint" id="s-usage" style="margin-top:0"></div>
+    <button type="button" class="btn block" id="exp-csv">Export visits (CSV / Excel)</button>
+    <button type="button" class="btn block" id="exp-json">Export full backup</button>
+    <label class="btn block">Import backup<input type="file" id="imp-json" accept=".json,application/json" hidden></label>
+    <button type="button" class="btn block danger" id="wipe">Delete all data</button>
+    <div class="hint">Data is saved on this device only. Export a backup regularly, and before clearing your browser data or changing phones.</div>
+  </div>
+</section>
+</main>
+
+<nav class="tabs">
+  <button data-view="new" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>New Visit</button>
+  <button data-view="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>History</button>
+  <button data-view="follow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>Follow-ups<span class="tab-badge" id="fu-badge"></span></button>
+  <button data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Settings</button>
+</nav>
+
+<div id="toast"></div>
+<div id="viewer"><img alt=""></div>
+<div id="dlg" class="dlg" hidden><div class="dlg-box" role="dialog" aria-modal="true"><p id="dlg-msg"></p><textarea id="dlg-text" readonly hidden></textarea><div class="dlg-btns"><button type="button" class="btn" id="dlg-no">Cancel</button><button type="button" class="btn primary" id="dlg-yes">OK</button></div></div></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Defaults (edit here or in Settings) ---------- */
+const DEFAULT_STORES = ['JB - Bondi','HN - Bondi','JB - Parramatta','HN - Auburn','HN - Maribyrnong','JB - Maribyrnong','JB - Essendon','JB - Airport West'];
+const ORIGINAL_STORES = ['JB - Bondi','HN - Bondi','JB - Parramatta','HN - Auburn'];
+const DEFAULT_TASKS  = ['Stock count / SOH check','Merchandising','POS / display setup','Demo units checked','Pricing check','Staff training','New product briefing','Promo briefing','Order taken','Returns / RMA'];
+const ROLES = ['Store Manager','2IC / Assistant Manager','Department Manager','Sales Staff','Area / State Manager','Other'];
+const TYPES = ['Scheduled call','Ad-hoc visit','Staff training','Launch / setup','Merchandising','Audit'];
+const MAX_PHOTOS = 4;
+const STALE_WARN = 14, STALE_BAD = 28; // days since last visit
+
+const KEY='svl_data_v1', DRAFT='svl_draft_v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const localISO=(d=new Date())=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString();
+const today=()=>localISO().slice(0,10);
+const nowTime=()=>localISO().slice(11,16);
+const fmtDate=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'';
+const fmtShort=s=>s?new Date(s+'T00:00:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'}):'';
+const daysBetween=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);
+const money=v=>(v===''||v==null||isNaN(+v))?'':(+v).toLocaleString('en-AU',{style:'currency',currency:'AUD'});
+const fmtTime=t=>{if(!t)return'';const[h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});};
+const durText=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?' '+(m%60)+' min':''}`;
+const visitMins=v=>{if(!v.timeIn||!v.timeOut)return null;const a=v.timeIn.split(':').map(Number),b=v.timeOut.split(':').map(Number);let m=(b[0]*60+b[1])-(a[0]*60+a[1]);if(m<0)m+=1440;return m;};
+const byDateDesc=(a,b)=>((b.date||'')+(b.timeIn||'')).localeCompare((a.date||'')+(a.timeIn||''));
+
+/* ---------- Storage ---------- */
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY)); if(d&&Array.isArray(d.visits)) return Object.assign({rep:'',stores:[...DEFAULT_STORES],tasks:[...DEFAULT_TASKS]},d);}catch(e){}
+  return {rep:'',stores:[...DEFAULT_STORES],storesSeen:[...DEFAULT_STORES],tasks:[...DEFAULT_TASKS],visits:[]};
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db)); return true;}
+  catch(e){toast('Storage full – export a backup and remove old photos'); db=load(); return false;}
+}
+let db=load();
+(function migrateNames(){
+  const ren=n=>typeof n==='string'?n.replace(/^JB Hi ?Fi\b/i,'JB').replace(/^Harvey Norman\b/i,'HN'):n;
+  const TASK_REN={'Merchandising & planogram':'Merchandising','Pricing & ticketing check':'Pricing check'};
+  const rt=t=>TASK_REN[t]||t;
+  const snap=()=>JSON.stringify([db.stores,db.tasks,db.visits.map(v=>[v.store,v.tasks])]);
+  const before=snap();
+  db.stores=[...new Set(db.stores.map(ren))]; db.tasks=[...new Set(db.tasks.map(rt))];
+  db.visits.forEach(v=>{v.store=ren(v.store);if(Array.isArray(v.tasks))v.tasks=[...new Set(v.tasks.map(rt))];});
+  let added=false;
+  if(!Array.isArray(db.storesSeen)){db.storesSeen=[...ORIGINAL_STORES];added=true;}
+  DEFAULT_STORES.forEach(st=>{if(!db.storesSeen.includes(st)){db.storesSeen.push(st);if(!db.stores.includes(st))db.stores.push(st);added=true;}});
+  if(added||snap()!==before)save();
+})();
+let editingId=null, fu=[], photos=[], rating=0;
+
+/* ---------- UI helpers ---------- */
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);}
+function ask(msg,o={}){
+  return new Promise(res=>{
+    const t=$('dlg-text');$('dlg-msg').textContent=msg;t.hidden=o.text==null;if(o.text!=null)t.value=o.text;
+    $('dlg-yes').textContent=o.ok||'OK';$('dlg-yes').classList.toggle('dangerous',!!o.danger);
+    $('dlg-no').textContent=o.cancel||'Cancel';$('dlg-no').hidden=o.cancel===false;$('dlg').hidden=false;
+    const done=v=>{$('dlg').hidden=true;$('dlg-yes').onclick=$('dlg-no').onclick=null;res(v);};
+    $('dlg-yes').onclick=()=>{if(o.copy){t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value).then(()=>toast('Copied'),()=>{try{document.execCommand('copy');toast('Copied');}catch(e){}});}done(true);};
+    $('dlg-no').onclick=()=>done(false);
+  });
+}
+const showText=(title,text)=>ask(title,{text,ok:'Copy',cancel:'Close',copy:true});
+const opts=(arr,blank)=>(blank!=null?`<option value="">${esc(blank)}</option>`:'')+arr.map(x=>`<option>${esc(x)}</option>`).join('');
+
+const TITLES={new:'New Visit',history:'Visit History',follow:'Follow-ups',settings:'Settings'};
+function show(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+  $('title').textContent=(name==='new'&&editingId)?'Edit Visit':TITLES[name];
+  if(name==='history')renderHistory();
+  if(name==='follow')renderFollow();
+  if(name==='settings')renderSettings();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.view));
+
+/* ---------- Visit form ---------- */
+function renderSelects(){
+  const cur=$('f-store').value;
+  const stores=[...db.stores]; if(cur&&!stores.includes(cur))stores.push(cur);
+  $('f-store').innerHTML=opts(stores,'Select store…'); $('f-store').value=cur;
+  const hs=$('h-store').value;
+  $('h-store').innerHTML=opts([...new Set([...db.stores,...db.visits.map(v=>v.store)])],'All stores'); $('h-store').value=hs;
+}
+function renderTasks(selected){
+  const all=[...db.tasks]; selected.forEach(t=>{if(!all.includes(t))all.push(t)});
+  $('f-tasks').innerHTML=all.map(t=>`<label class="chip"><input type="checkbox" value="${esc(t)}"${selected.includes(t)?' checked':''}><span>${esc(t)}</span></label>`).join('');
+}
+function renderFU(){
+  $('f-fu').innerHTML=fu.length?fu.map((f,i)=>`<div class="fu-row">
+    <input class="fu-text" data-i="${i}" data-k="text" placeholder="e.g. Send updated price list" value="${esc(f.text)}">
+    <input type="date" data-i="${i}" data-k="due" value="${esc(f.due||'')}" aria-label="Due date">
+    <button type="button" class="icon-btn" data-del="${i}" aria-label="Remove">✕</button></div>`).join('')
+    :'<div class="hint" style="margin-top:0">No actions yet.</div>';
+}
+function renderThumbs(){
+  $('f-thumbs').innerHTML=photos.map((p,i)=>`<div class="thumb"><img src="${p}" alt=""><button type="button" data-pdel="${i}" aria-label="Remove photo">✕</button></div>`).join('');
+}
+function renderRating(){document.querySelectorAll('#f-rating button').forEach(b=>b.classList.toggle('on',+b.dataset.r===rating));}
+
+function getForm(raw){
+  return{
+    store:$('f-store').value,date:$('f-date').value,timeIn:$('f-in').value,timeOut:$('f-out').value,type:$('f-type').value,
+    contact:$('f-contact').value.trim(),role:$('f-role').value,
+    tasks:[...document.querySelectorAll('#f-tasks input:checked')].map(i=>i.value),otherTask:$('f-other').value.trim(),
+    stockIssues:$('f-stock').value.trim(),demo:$('f-demo').value,
+    order:$('f-order').checked,orderValue:$('f-order').checked?$('f-value').value:'',orderRef:$('f-order').checked?$('f-ref').value.trim():'',
+    competitor:$('f-comp').value.trim(),notes:$('f-notes').value.trim(),
+    followUps:raw?fu.map(f=>({...f})):fu.filter(f=>f.text.trim()).map(f=>({...f,text:f.text.trim()})),
+    photos:photos.slice(),rating,nextVisit:$('f-next').value
+  };
+}
+function setForm(v){
+  v=v||{};
+  renderSelects();
+  if(v.store&&![...$('f-store').options].some(o=>o.value===v.store))$('f-store').insertAdjacentHTML('beforeend',`<option>${esc(v.store)}</option>`);
+  $('f-store').value=v.store||'';
+  $('f-date').value=v.date||''; $('f-in').value=v.timeIn||''; $('f-out').value=v.timeOut||''; $('time-edit').hidden=true;
+  $('f-type').value=v.type||TYPES[0];
+  $('f-contact').value=v.contact||''; $('f-role').value=v.role||'';
+  renderTasks(v.tasks||[]); $('f-other').value=v.otherTask||'';
+  $('f-stock').value=v.stockIssues||''; $('f-demo').value=v.demo||'';
+  $('f-order').checked=!!v.order; $('f-value').value=v.orderValue||''; $('f-ref').value=v.orderRef||''; $('order-fields').hidden=!v.order;
+  $('f-comp').value=v.competitor||''; $('f-notes').value=v.notes||'';
+  fu=(v.followUps||[]).map(f=>({...f})); renderFU();
+  photos=(v.photos||[]).slice(); renderThumbs();
+  rating=v.rating||0; renderRating();
+  $('f-next').value=v.nextVisit||'';
+  $('btn-save').textContent=editingId?'Update Visit':'Save Visit';
+  $('btn-clear').textContent=editingId?'Cancel':'Clear';
+  updateStoreHint(); renderStart();
+}
+function resetForm(){
+  editingId=null;
+  setForm({});
+  try{localStorage.removeItem(DRAFT);}catch(e){}
+  if($('view-new').classList.contains('active'))$('title').textContent='New Visit';
+}
+
+let draftT;
+function saveDraft(){clearTimeout(draftT);draftT=setTimeout(()=>{try{localStorage.setItem(DRAFT,JSON.stringify({editingId,v:getForm(true)}));}catch(e){}},400);}
+$('visit-form').addEventListener('input',saveDraft);
+$('visit-form').addEventListener('change',saveDraft);
+
+function updateStoreHint(){
+  const s=$('f-store').value, el=$('store-hint');
+  if(!s){el.innerHTML='';$('contacts').innerHTML='';return;}
+  const vs=db.visits.filter(v=>v.store===s&&v.id!==editingId).sort(byDateDesc);
+  const open=[]; db.visits.filter(v=>v.store===s).forEach(v=>(v.followUps||[]).forEach(f=>{if(!f.done)open.push(f)}));
+  let h;
+  if(vs[0]){const d=daysBetween(vs[0].date,today()); h=`Last visit ${fmtDate(vs[0].date)} (${d<=0?'today':d===1?'yesterday':d+' days ago'}) · spoke to ${esc(vs[0].contact)}`;}
+  else h='First logged visit to this store';
+  if(open.length)h+=`<br><b>${open.length} open follow-up${open.length>1?'s':''}:</b> `+open.slice(0,3).map(f=>esc(f.text)).join('; ')+(open.length>3?' …':'');
+  el.innerHTML=h;
+  const names=[...new Set(db.visits.filter(v=>v.store===s).sort(byDateDesc).map(v=>v.contact).filter(Boolean))];
+  $('contacts').innerHTML=names.map(n=>`<option value="${esc(n)}">`).join('');
+}
+$('f-store').addEventListener('change',updateStoreHint);
+$('f-contact').addEventListener('change',()=>{
+  const n=$('f-contact').value.trim().toLowerCase(); if(!n||$('f-role').value)return;
+  const prev=db.visits.filter(v=>v.store===$('f-store').value&&v.contact.toLowerCase()===n&&v.role).sort(byDateDesc)[0];
+  if(prev)$('f-role').value=prev.role;
+});
+function renderStart(){
+  const b=$('btn-start'),d=$('f-date').value,tin=$('f-in').value,tout=$('f-out').value;
+  b.classList.remove('running','done');
+  if(editingId){
+    b.classList.add('done');$('sb-main').textContent='Visit recorded';
+    const m=visitMins({timeIn:tin,timeOut:tout});
+    $('sb-sub').textContent=`${fmtDate(d)}${tin?' · '+fmtTime(tin):''}${tout?' – '+fmtTime(tout):''}${m!=null?' ('+durText(m)+')':''}`;
+  }else if(tin){
+    b.classList.add('running');$('sb-main').textContent='Visit in progress';
+    const start=new Date((d||today())+'T'+tin+':00'),m=Math.max(0,Math.round((Date.now()-start)/60000));
+    $('sb-sub').textContent=`Started ${fmtTime(tin)}${d&&d!==today()?' on '+fmtShort(d):''} · ${durText(m)} · Save Visit to finish`;
+  }else{
+    $('sb-main').textContent='Start Visit';$('sb-sub').textContent='Tap when you arrive – records date and start time';
+  }
+}
+$('btn-start').onclick=()=>{
+  if(editingId||$('f-in').value)return;
+  $('f-date').value=today();$('f-in').value=nowTime();$('f-out').value='';
+  renderStart();saveDraft();toast(`Visit started ${fmtTime($('f-in').value)}`);
+};
+$('btn-times').onclick=()=>{$('time-edit').hidden=!$('time-edit').hidden;};
+['f-date','f-in','f-out'].forEach(id=>$(id).addEventListener('change',renderStart));
+setInterval(()=>{if($('view-new').classList.contains('active'))renderStart();},30000);
+$('f-order').addEventListener('change',()=>{$('order-fields').hidden=!$('f-order').checked;});
+$('f-rating').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=+b.dataset.r;rating=rating===r?0:r;renderRating();saveDraft();});
+
+$('add-fu').onclick=()=>{fu.push({id:uid(),text:'',due:'',done:false});renderFU();const ins=$('f-fu').querySelectorAll('.fu-text');ins[ins.length-1].focus();};
+$('f-fu').addEventListener('input',e=>{const t=e.target;if(t.dataset.i!=null)fu[+t.dataset.i][t.dataset.k]=t.value;});
+$('f-fu').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){fu.splice(+d.dataset.del,1);renderFU();saveDraft();}});
+
+function compress(file){
+  return new Promise((res,rej)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{const max=900;let w=img.naturalWidth,h=img.naturalHeight;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);
+      const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',0.6));};
+    img.onerror=()=>{URL.revokeObjectURL(url);rej();};
+    img.src=url;
+  });
+}
+$('f-photos').addEventListener('change',async e=>{
+  for(const f of [...e.target.files]){
+    if(photos.length>=MAX_PHOTOS){toast(`Max ${MAX_PHOTOS} photos per visit`);break;}
+    try{photos.push(await compress(f));}catch(err){toast('Could not read that image');}
+  }
+  e.target.value='';renderThumbs();saveDraft();
+});
+$('f-thumbs').addEventListener('click',e=>{const d=e.target.closest('[data-pdel]');if(d){photos.splice(+d.dataset.pdel,1);renderThumbs();saveDraft();}else if(e.target.tagName==='IMG')openViewer(e.target.src);});
+
+$('btn-save').onclick=async()=>{
+  const v=getForm();
+  if(!v.store)return toast('Select a store');
+  if(!v.contact){$('f-contact').focus();return toast('Enter who you spoke to');}
+  if(!editingId){
+    if(!v.timeIn&&!await ask("Start Visit wasn't pressed, so there's no start time. Save with today's date and the end time only? (Use Adjust times at the top to enter a start time.)",{ok:'Save anyway'}))return;
+    if(!v.date)v.date=today();
+    if(!v.timeOut)v.timeOut=nowTime();
+  }else if(!v.date){$('time-edit').hidden=false;return toast('Enter the visit date');}
+  const now=new Date().toISOString(), wasEdit=!!editingId;
+  if(editingId){const i=db.visits.findIndex(x=>x.id===editingId);if(i>-1)db.visits[i]={...db.visits[i],...v,updated:now};}
+  else db.visits.push({id:uid(),...v,created:now,updated:now});
+  if(!save())return;
+  resetForm(); updateBadge(); renderSelects();
+  toast(wasEdit?'Visit updated':'Visit saved');
+  show('history');
+};
+$('btn-clear').onclick=async()=>{
+  if(editingId){resetForm();show('history');return;}
+  const v=getForm(true);
+  const dirty=v.timeIn||v.store||v.contact||v.tasks.length||v.notes||v.stockIssues||v.competitor||v.followUps.length||v.photos.length;
+  if(dirty&&!await ask(v.timeIn?'Cancel this visit? The start time and anything entered will be lost.':'Clear this form? Anything not saved will be lost.',{ok:'Clear',danger:true}))return;
+  resetForm();
+};
+
+/* ---------- History ---------- */
+function summaryText(v){
+  const L=[];
+  L.push(`STORE VISIT – ${v.store}`);
+  L.push(`${fmtDate(v.date)}${v.timeIn?`, ${fmtTime(v.timeIn)}${v.timeOut?' – '+fmtTime(v.timeOut):''}`:''}${visitMins(v)!=null?` (${durText(visitMins(v))})`:''}`);
+  if(db.rep)L.push(`Rep: ${db.rep}`);
+  L.push(`Spoke to: ${v.contact}${v.role?` (${v.role})`:''}`);
+  if(v.type)L.push(`Visit type: ${v.type}`);
+  const tasks=[...(v.tasks||[])];if(v.otherTask)tasks.push(v.otherTask);
+  if(tasks.length){L.push('','Tasks completed:');tasks.forEach(t=>L.push('• '+t));}
+  if(v.stockIssues)L.push('','Stock issues:',v.stockIssues);
+  if(v.demo)L.push('',`Demo units: ${v.demo}`);
+  if(v.order)L.push('',`Order taken: ${money(v.orderValue)||'Yes'}${v.orderRef?` (ref ${v.orderRef})`:''}`);
+  if(v.competitor)L.push('','Competitor activity:',v.competitor);
+  if(v.notes)L.push('','Notes:',v.notes);
+  if(v.followUps&&v.followUps.length){L.push('','Follow-up actions:');v.followUps.forEach(f=>L.push(`${f.done?'☑':'☐'} ${f.text}${f.due?` (due ${fmtShort(f.due)})`:''}`));}
+  if(v.rating)L.push('',`Visit rating: ${v.rating}/5`);
+  if(v.nextVisit)L.push(`Next visit: ${fmtDate(v.nextVisit)}`);
+  return L.join('\n');
+}
+function visitCard(v){
+  const open=(v.followUps||[]).filter(f=>!f.done).length;
+  const tasks=[...(v.tasks||[])];if(v.otherTask)tasks.push(v.otherTask);
+  const sec=(t,body)=>body?`<div class="v-sec"><h3>${t}</h3>${body}</div>`:'';
+  const p=s=>s?`<p>${esc(s)}</p>`:'';
+  return `<details class="card visit"><summary>
+    <div class="v-top"><span>${esc(v.store)}</span><span class="v-date">${fmtShort(v.date)}</span></div>
+    <div class="v-sub">${esc(v.contact)}${v.role?' · '+esc(v.role):''}${v.type?' · '+esc(v.type):''}</div>
+    <div class="badges">
+      <span class="badge">${tasks.length} task${tasks.length===1?'':'s'}</span>
+      ${v.order?`<span class="badge g">Order ${money(v.orderValue)||'✓'}</span>`:''}
+      ${open?`<span class="badge y">${open} open action${open>1?'s':''}</span>`:''}
+      ${v.photos&&v.photos.length?`<span class="badge">${v.photos.length} photo${v.photos.length>1?'s':''}</span>`:''}
+      ${v.rating?`<span class="badge">${'★'.repeat(v.rating)}</span>`:''}
+    </div></summary>
+    <div class="v-body">
+      ${sec('When',`<p>${fmtDate(v.date)}${v.timeIn?` · ${fmtTime(v.timeIn)}`:''}${v.timeOut?`${v.timeIn?' – ':' · ended '}${fmtTime(v.timeOut)}`:''}${visitMins(v)!=null?` (${durText(visitMins(v))})`:''}</p>`)}
+      ${sec('Tasks completed',tasks.length?`<ul>${tasks.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'')}
+      ${sec('Stock issues',p(v.stockIssues))}
+      ${sec('Demo units',p(v.demo))}
+      ${v.order?sec('Order',p(`${money(v.orderValue)||'Taken'}${v.orderRef?' · Ref '+v.orderRef:''}`)):''}
+      ${sec('Competitor activity',p(v.competitor))}
+      ${sec('Notes',p(v.notes))}
+      ${sec('Follow-up actions',(v.followUps||[]).length?`<ul>${v.followUps.map(f=>`<li>${f.done?'<s>':''}${esc(f.text)}${f.done?'</s>':''}${f.due?` <span style="color:var(--muted)">– due ${fmtShort(f.due)}</span>`:''}</li>`).join('')}</ul>`:'')}
+      ${sec('Photos',(v.photos||[]).length?`<div class="v-photos">${v.photos.map(src=>`<img src="${src}" alt="">`).join('')}</div>`:'')}
+      ${sec('Next visit',p(fmtDate(v.nextVisit)))}
+      <div class="v-actions">
+        <button type="button" class="btn small" data-edit="${v.id}">Edit</button>
+        <button type="button" class="btn small" data-share="${v.id}">Share</button>
+        <button type="button" class="btn small danger" data-delete="${v.id}">Delete</button>
+      </div>
+    </div></details>`;
+}
+function renderHistory(){
+  renderSelects();
+  const sel=$('h-store').value;
+  $('overview').innerHTML=db.stores.map(s=>{
+    const vs=db.visits.filter(v=>v.store===s).sort(byDateDesc),last=vs[0];
+    const d=last?daysBetween(last.date,today()):null;
+    const cls=d==null?'':d>STALE_BAD?'bad':d>STALE_WARN?'warn':'ok';
+    const when=d==null?'Not visited':d<=0?'Today':d===1?'Yesterday':d+' days ago';
+    return `<button type="button" class="ov ${cls}${sel===s?' sel':''}" data-store="${esc(s)}"><div class="ov-name">${esc(s)}</div><div class="ov-meta">${when} · ${vs.length} visit${vs.length===1?'':'s'}</div></button>`;
+  }).join('');
+  const q=$('h-search').value.trim().toLowerCase();
+  const list=db.visits.filter(v=>(!sel||v.store===sel)&&(!q||[v.store,v.contact,v.role,v.notes,v.stockIssues,v.competitor,v.otherTask,v.orderRef,...(v.tasks||[]),...(v.followUps||[]).map(f=>f.text)].join(' ').toLowerCase().includes(q))).sort(byDateDesc);
+  $('history-list').innerHTML=list.length?list.map(visitCard).join(''):`<div class="empty">${db.visits.length?'No visits match.':'No visits logged yet.<br>Tap <b>New Visit</b> to log your first call.'}</div>`;
+  $('hdr-sub').textContent=list.length?`${list.length} visit${list.length>1?'s':''}`:'';
+}
+$('h-store').addEventListener('change',renderHistory);
+$('h-search').addEventListener('input',renderHistory);
+$('overview').addEventListener('click',e=>{const b=e.target.closest('[data-store]');if(!b)return;$('h-store').value=$('h-store').value===b.dataset.store?'':b.dataset.store;renderHistory();});
+$('history-list').addEventListener('click',async e=>{
+  const t=e.target;
+  if(t.tagName==='IMG'&&t.closest('.v-photos'))return openViewer(t.src);
+  const id=t.dataset.edit||t.dataset.share||t.dataset.delete; if(!id)return;
+  const v=db.visits.find(x=>x.id===id); if(!v)return;
+  if(t.dataset.edit){editingId=id;setForm(v);show('new');}
+  else if(t.dataset.share){
+    const text=summaryText(v),title=`Store visit – ${v.store} – ${fmtShort(v.date)}`;
+    let done=false;
+    if(navigator.share){try{await navigator.share({title,text});done=true;}catch(err){if(err&&err.name==='AbortError')done=true;}}
+    if(!done){try{await navigator.clipboard.writeText(text);toast('Summary copied – paste into email or text');}catch(err){showText('Visit summary – copy and paste into an email or text',text);}}
+  }
+  else if(t.dataset.delete){
+    if(!await ask(`Delete visit to ${v.store} on ${fmtShort(v.date)}?`,{ok:'Delete',danger:true}))return;
+    db.visits=db.visits.filter(x=>x.id!==id);save();renderHistory();updateBadge();toast('Visit deleted');
+  }
+});
+
+/* ---------- Follow-ups ---------- */
+function openFollowUps(){const out=[];db.visits.forEach(v=>(v.followUps||[]).forEach(f=>{if(!f.done)out.push(f)}));return out;}
+function updateBadge(){const n=openFollowUps().filter(f=>f.due&&f.due<=today()).length;$('fu-badge').textContent=n||'';}
+function renderFollow(){
+  const showDone=$('fu-showdone').checked,t=today(),items=[];
+  db.visits.forEach(v=>(v.followUps||[]).forEach(f=>{if(showDone||!f.done)items.push({v,f});}));
+  items.sort((a,b)=>(a.f.done-b.f.done)||(a.f.due||'9999').localeCompare(b.f.due||'9999')||byDateDesc(a.v,b.v));
+  $('fu-list').innerHTML=items.length?`<div class="card" style="padding:0">${items.map(({v,f})=>{
+    let due='';
+    if(f.due&&!f.done){const d=daysBetween(t,f.due);due=d<0?`<span class="od">Overdue ${-d}d</span>`:d===0?'<span class="dt">Due today</span>':`Due ${fmtShort(f.due)}`;}
+    else if(f.due)due=`Due ${fmtShort(f.due)}`;
+    return `<div class="fu-item${f.done?' done':''}"><input type="checkbox" data-v="${v.id}" data-f="${f.id}"${f.done?' checked':''} aria-label="Mark done">
+      <div><div class="fu-t">${esc(f.text)}</div><div class="fu-meta">${esc(v.store)} · ${due||'No due date'} · from ${fmtShort(v.date)} visit</div></div></div>`;
+  }).join('')}</div>`:`<div class="empty">${showDone?'No follow-up actions yet.':'All caught up – no open actions.'}</div>`;
+  const open=openFollowUps().length;$('hdr-sub').textContent=open?`${open} open`:'';
+}
+$('fu-showdone').addEventListener('change',renderFollow);
+$('fu-list').addEventListener('change',e=>{
+  const c=e.target;if(!c.dataset.v)return;
+  const v=db.visits.find(x=>x.id===c.dataset.v),f=v&&(v.followUps||[]).find(x=>x.id===c.dataset.f);
+  if(!f)return; f.done=c.checked; f.doneDate=c.checked?today():''; save(); updateBadge(); setTimeout(renderFollow,250);
+});
+
+/* ---------- Settings ---------- */
+function renderList(kind){
+  const arr=db[kind];
+  $('s-'+kind).innerHTML=arr.length?arr.map((x,i)=>`<div class="list-item"><span>${esc(x)}</span><button type="button" data-kind="${kind}" data-i="${i}">Remove</button></div>`).join(''):'<div class="hint">None</div>';
+}
+function renderSettings(){
+  $('s-rep').value=db.rep||''; renderList('stores'); renderList('tasks');
+  let bytes=0;try{bytes=(localStorage.getItem(KEY)||'').length*2;}catch(e){}
+  $('s-usage').textContent=`${db.visits.length} visit${db.visits.length===1?'':'s'} saved · ${bytes>1048576?(bytes/1048576).toFixed(1)+' MB':Math.ceil(bytes/1024)+' KB'} used (approx. 5 MB available)`;
+  $('hdr-sub').textContent='';
+}
+$('s-rep').addEventListener('change',()=>{db.rep=$('s-rep').value.trim();save();toast('Saved');});
+function addItem(kind,input){const v=$(input).value.trim();if(!v)return;if(db[kind].some(x=>x.toLowerCase()===v.toLowerCase()))return toast('Already in the list');db[kind].push(v);save();$(input).value='';renderList(kind);renderSelects();renderTasks(getForm(true).tasks);}
+$('s-store-add').onclick=()=>addItem('stores','s-store-new');
+$('s-task-add').onclick=()=>addItem('tasks','s-task-new');
+$('s-store-new').addEventListener('keydown',e=>{if(e.key==='Enter')addItem('stores','s-store-new');});
+$('s-task-new').addEventListener('keydown',e=>{if(e.key==='Enter')addItem('tasks','s-task-new');});
+$('view-settings').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-kind]');if(!b)return;
+  const kind=b.dataset.kind,i=+b.dataset.i,name=db[kind][i];
+  if(!await ask(`Remove "${name}"?${kind==='stores'?' Past visits to this store are kept.':''}`,{ok:'Remove',danger:true}))return;
+  db[kind].splice(i,1);save();renderList(kind);renderSelects();renderTasks(getForm(true).tasks);
+});
+
+let dlNS=null;const hosted=!!(window.claude&&window.claude.use);
+if(hosted){try{window.claude.use('downloads').then(n=>{dlNS=n;}).catch(()=>{});}catch(e){}}
+async function deliver(name,content,mime){
+  if(hosted){
+    if(dlNS){try{await dlNS.save({filename:name,data:content});toast('File saved');}catch(e){if(!e||e.code!=='declined')showText(`Couldn't save the file here. Copy the contents instead:`,content);}}
+    else showText(`Copy the contents and paste into a file named ${name}:`,content);
+    return;
+  }
+  const blob=new Blob([content],{type:mime});
+  try{
+    const file=new File([blob],name,{type:mime});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return;}
+  }catch(e){if(e&&e.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+}
+$('exp-csv').onclick=()=>{
+  if(!db.visits.length)return toast('No visits to export');
+  const cols=[['Date',v=>v.date],['Store',v=>v.store],['Time In',v=>v.timeIn],['Time Out',v=>v.timeOut],['Duration (mins)',v=>visitMins(v)??''],['Visit Type',v=>v.type],['Person Spoken To',v=>v.contact],['Role',v=>v.role],
+    ['Tasks Completed',v=>(v.tasks||[]).join('; ')],['Other Tasks',v=>v.otherTask],['Stock Issues',v=>v.stockIssues],['Demo Units',v=>v.demo],
+    ['Order Taken',v=>v.order?'Yes':'No'],['Order Value',v=>v.orderValue],['Order Ref',v=>v.orderRef],['Competitor Activity',v=>v.competitor],['Notes',v=>v.notes],
+    ['Follow-ups',v=>(v.followUps||[]).map(f=>`${f.done?'[done] ':''}${f.text}${f.due?' (due '+f.due+')':''}`).join('; ')],
+    ['Open Follow-ups',v=>(v.followUps||[]).filter(f=>!f.done).length],['Rating',v=>v.rating||''],['Next Visit',v=>v.nextVisit],['Photos',v=>(v.photos||[]).length],['Rep',()=>db.rep]];
+  const q=x=>{const s=String(x??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+  const rows=[cols.map(c=>c[0]).join(',')].concat([...db.visits].sort(byDateDesc).map(v=>cols.map(c=>q(c[1](v))).join(',')));
+  deliver(`store-visits-${today()}.csv`,'﻿'+rows.join('\r\n'),'text/csv');
+};
+$('exp-json').onclick=()=>deliver(`store-visits-backup-${today()}.json`,JSON.stringify({app:'store-visit-log',version:1,exported:new Date().toISOString(),...db}),'application/json');
+$('imp-json').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());if(!Array.isArray(d.visits))throw new Error();
+    const idx=new Map(db.visits.map((v,i)=>[v.id,i]));let added=0,updated=0;
+    d.visits.forEach(v=>{if(!v||!v.store)return;if(!v.id)v.id=uid();if(idx.has(v.id)){db.visits[idx.get(v.id)]=v;updated++;}else{db.visits.push(v);added++;}});
+    (d.stores||[]).forEach(s=>{if(!db.stores.includes(s))db.stores.push(s)});
+    (d.tasks||[]).forEach(s=>{if(!db.tasks.includes(s))db.tasks.push(s)});
+    if(d.rep&&!db.rep)db.rep=d.rep;
+    if(save()){renderSettings();renderSelects();updateBadge();toast(`Imported ${added} new, ${updated} updated`);}
+  }catch(err){toast('That is not a valid backup file');}
+});
+$('wipe').onclick=async()=>{
+  if(!await ask('Delete ALL visits and settings on this device? Export a backup first if you need it.',{ok:'Continue',danger:true}))return;
+  if(!await ask('Are you sure? This cannot be undone.',{ok:'Delete everything',danger:true}))return;
+  try{localStorage.removeItem(KEY);localStorage.removeItem(DRAFT);}catch(e){}
+  db=load();resetForm();renderSettings();updateBadge();toast('All data deleted');
+};
+
+/* ---------- Photo viewer ---------- */
+function openViewer(src){$('viewer').querySelector('img').src=src;$('viewer').classList.add('show');}
+$('viewer').onclick=()=>$('viewer').classList.remove('show');
+
+/* ---------- Init ---------- */
+$('f-type').innerHTML=opts(TYPES);
+$('f-role').innerHTML=opts(ROLES,'Select role…');
+let restored=false;
+let d0=null;try{const d=JSON.parse(localStorage.getItem(DRAFT));d0=d;if(d&&d.v){editingId=d.editingId&&db.visits.some(x=>x.id===d.editingId)?d.editingId:null;setForm(d.v);restored=!!(d.v.timeIn||d.v.store||d.v.contact||d.v.notes||(d.v.tasks||[]).length);}}catch(e){}
+if(!restored){editingId=null;setForm({});}
+else{$('title').textContent=editingId?'Edit Visit':'New Visit';toast(d0&&d0.v.timeIn&&!editingId?'Visit in progress restored':'Unsaved visit restored');}
+updateBadge();
+
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
