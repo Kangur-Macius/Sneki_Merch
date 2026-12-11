@@ -1,5 +1,5 @@
 // Network-first: always fresh when online, falls back to cache when offline.
-const CACHE = 'svl-v5';
+const CACHE = 'svl-v8';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

@@ -67,6 +67,9 @@ textarea{min-height:84px;resize:vertical}
 .btn.danger{color:var(--bad)}
 .actions{display:flex;gap:10px;margin:4px 0 12px}
 .actions .btn{flex:1}
+.ov-head{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 8px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.ov-head .link{text-transform:none;letter-spacing:0;padding:6px 0;white-space:nowrap;font-size:14px}
+.ov-head span{min-width:0}
 .overview{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .ov{text-align:left;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:12px;padding:10px 12px;color:var(--text);font:inherit;cursor:pointer}
 .ov.ok{border-left-color:var(--acc)}.ov.warn{border-left-color:var(--warn)}.ov.bad{border-left-color:var(--bad)}
@@ -226,10 +229,10 @@ nav.tabs button.active{color:var(--acc)}
 
   <div class="card">
     <h2>Market &amp; notes</h2>
-    <label class="f" for="f-comp">Competitor activity</label>
-    <textarea id="f-comp" placeholder="Promos, new displays, pricing, range changes"></textarea>
+    <label class="f" for="f-comp">Competitor activity <span class="req">required</span></label>
+    <textarea id="f-comp" placeholder="Promos, new displays, pricing, range changes – or &quot;Nothing new&quot;"></textarea>
 
-    <label class="f" for="f-notes">Discussion / notes</label>
+    <label class="f" for="f-notes">Discussion / notes <span class="req">required</span></label>
     <textarea id="f-notes" placeholder="Key points, feedback from store, issues raised"></textarea>
   </div>
 
@@ -267,6 +270,7 @@ nav.tabs button.active{color:var(--acc)}
 
 <!-- ============ HISTORY ============ -->
 <section id="view-history" class="view">
+  <div class="ov-head"><span id="ov-title">Stores visited</span><button type="button" class="link" id="ov-toggle"></button></div>
   <div class="overview" id="overview"></div>
   <div class="filters">
     <select id="h-store"></select>
@@ -289,7 +293,7 @@ nav.tabs button.active{color:var(--acc)}
     <input type="text" id="s-rep" placeholder="Name" autocapitalize="words">
   </div>
   <div class="card">
-    <h2>Stores</h2>
+    <h2>Stores <span id="s-store-count" style="text-transform:none;letter-spacing:0"></span></h2>
     <div id="s-stores"></div>
     <div class="add-row"><input type="text" id="s-store-new" placeholder="e.g. JB - Chatswood"><button type="button" class="btn small primary" id="s-store-add">Add</button></div>
   </div>
@@ -326,9 +330,9 @@ nav.tabs button.active{color:var(--acc)}
 'use strict';
 
 /* ---------- Defaults (edit here or in Settings) ---------- */
-const DEFAULT_STORES = ['JB - Bondi','HN - Bondi','JB - Parramatta','HN - Auburn','HN - Maribyrnong','JB - Maribyrnong','JB - Essendon','JB - Airport West'];
+const DEFAULT_STORES = ['HN - Auburn','HN - Caringbah AVIT','HN - Penrith','HN - Balgowlah','HN - Broadway Sydney','HN - Moore Park','HN - Blacktown','HN - Castle Hill','HN - Gordon','HN - Belrose (at DM)','HN - Bondi Junction','HN - North Ryde (at DM)','HN - Alexandria (at DM)','HN - Liverpool','HN - McGraths Hill','HN - Campbelltown','HN - Wiley Park','HN - Hornsby','HN - Maribyrnong','JB - Narellan','JB - Castle Hill','JB - Rouse Hill','JB - Broadway','JB - Warringah Mall','JB - Bondi','JB - Bankstown','JB - Macquarie','JB - Miranda','JB - Parramatta Westfield','JB - Castle Towers','JB - City Galeries','JB - Burwood','JB - Strand Arcade','JB - Hurstville','JB - Liverpool','JB - Macarthur Square','JB - Chatswood Westfield','JB - Belrose Supa Centa','JB - Blacktown','JB - Caringbah','JB - City Westfield Sydney','JB - City World Square','JB - Eastgardens','JB - Homebush HOME','JB - Hornsby','JB - Jamisontown','JB - Kotara Westfield','JB - Kotara Homemaker Centre','JB - Marsden Park HOME','JB - Merrylands','JB - Moore Park HOME','JB - Mt Druitt','JB - North Sydney','JB - Penrith Westfield HOME','JB - Port Macquarie','JB - Roselands','JB - Tamworth','JB - Top Ryde','JB - Warriewood','JB - Wetherill Park','JB - Maribyrnong','JB - Essendon','JB - Airport West'];
 const ORIGINAL_STORES = ['JB - Bondi','HN - Bondi','JB - Parramatta','HN - Auburn'];
-const DEFAULT_TASKS  = ['Stock count / SOH check','Merchandising','POS / display setup','Demo units checked','Pricing check','Staff training','New product briefing','Promo briefing','Order taken','Returns / RMA'];
+const DEFAULT_TASKS  = ['Stock Check','Merchandising','POS & Display Check','Demo and Dummy Units','Pricing check','Staff training','New Product Introduction','Promos & Specials','Order taken','Returns / RMA'];
 const ROLES = ['Store Manager','2IC / Assistant Manager','Department Manager','Sales Staff','Area / State Manager','Other'];
 const TYPES = ['Scheduled call','Ad-hoc visit','Staff training','Launch / setup','Merchandising','Audit'];
 const MAX_PHOTOS = 4;
@@ -361,8 +365,9 @@ function save(){
 }
 let db=load();
 (function migrateNames(){
-  const ren=n=>typeof n==='string'?n.replace(/^JB Hi ?Fi\b/i,'JB').replace(/^Harvey Norman\b/i,'HN'):n;
-  const TASK_REN={'Merchandising & planogram':'Merchandising','Pricing & ticketing check':'Pricing check'};
+  const STORE_REN={'HN - Bondi':'HN - Bondi Junction','JB - Parramatta':'JB - Parramatta Westfield'};
+  const ren=n=>{if(typeof n!=='string')return n;n=n.replace(/^JB Hi ?Fi\b/i,'JB').replace(/^Harvey Norman\b/i,'HN');return STORE_REN[n]||n;};
+  const TASK_REN={'Merchandising & planogram':'Merchandising','Pricing & ticketing check':'Pricing check','Stock count / SOH check':'Stock Check','POS / display setup':'POS & Display Check','Demo units checked':'Demo and Dummy Units','New product briefing':'New Product Introduction','Promo briefing':'Promos & Specials'};
   const rt=t=>TASK_REN[t]||t;
   const snap=()=>JSON.stringify([db.stores,db.tasks,db.visits.map(v=>[v.store,v.tasks])]);
   const before=snap();
@@ -404,12 +409,18 @@ function show(name){
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.view));
 
 /* ---------- Visit form ---------- */
+const cmpName=(a,b)=>a.localeCompare(b,'en',{sensitivity:'base'});
+const storeGroup=s=>/^HN\b/i.test(s)?'Harvey Norman':/^JB\b/i.test(s)?'JB Hi-Fi':'Other';
+function storeOpts(stores,blank){
+  const g={};stores.forEach(x=>{const k=storeGroup(x);(g[k]=g[k]||[]).push(x);});
+  return (blank!=null?`<option value="">${esc(blank)}</option>`:'')+['Harvey Norman','JB Hi-Fi','Other'].filter(k=>g[k]).map(k=>`<optgroup label="${k}">${g[k].sort(cmpName).map(x=>`<option>${esc(x)}</option>`).join('')}</optgroup>`).join('');
+}
 function renderSelects(){
   const cur=$('f-store').value;
   const stores=[...db.stores]; if(cur&&!stores.includes(cur))stores.push(cur);
-  $('f-store').innerHTML=opts(stores,'Select store…'); $('f-store').value=cur;
+  $('f-store').innerHTML=storeOpts(stores,'Select store…'); $('f-store').value=cur;
   const hs=$('h-store').value;
-  $('h-store').innerHTML=opts([...new Set([...db.stores,...db.visits.map(v=>v.store)])],'All stores'); $('h-store').value=hs;
+  $('h-store').innerHTML=storeOpts([...new Set([...db.stores,...db.visits.map(v=>v.store)])],'All stores'); $('h-store').value=hs;
 }
 function renderTasks(selected){
   const all=[...db.tasks]; selected.forEach(t=>{if(!all.includes(t))all.push(t)});
@@ -542,6 +553,8 @@ $('btn-save').onclick=async()=>{
   const v=getForm();
   if(!v.store)return toast('Select a store');
   if(!v.contact){$('f-contact').focus();return toast('Enter who you spoke to');}
+  if(!v.competitor){$('f-comp').focus();return toast('Enter competitor activity (or "Nothing new")');}
+  if(!v.notes){$('f-notes').focus();return toast('Enter discussion / notes');}
   if(!editingId){
     if(!v.timeIn&&!await ask("Start Visit wasn't pressed, so there's no start time. Save with today's date and the end time only? (Use Adjust times at the top to enter a start time.)",{ok:'Save anyway'}))return;
     if(!v.date)v.date=today();
@@ -616,10 +629,17 @@ function visitCard(v){
       </div>
     </div></details>`;
 }
+let ovAll=false;
+$('ov-toggle').onclick=()=>{ovAll=!ovAll;renderHistory();};
 function renderHistory(){
   renderSelects();
   const sel=$('h-store').value;
-  $('overview').innerHTML=db.stores.map(s=>{
+  const visited=new Set(db.visits.map(v=>v.store));
+  let shown=ovAll?[...db.stores].sort(cmpName):[...visited].sort((a,b)=>{const la=db.visits.filter(v=>v.store===a).sort(byDateDesc)[0].date,lb=db.visits.filter(v=>v.store===b).sort(byDateDesc)[0].date;return la.localeCompare(lb);});
+  if(sel&&!shown.includes(sel))shown.unshift(sel);
+  $('ov-title').textContent=ovAll?`All stores (${db.stores.length})`:visited.size?'Visited · longest gap first':'No visits yet';
+  $('ov-toggle').textContent=ovAll?'Show visited only':`All ${db.stores.length} stores`;
+  $('overview').innerHTML=shown.map(s=>{
     const vs=db.visits.filter(v=>v.store===s).sort(byDateDesc),last=vs[0];
     const d=last?daysBetween(last.date,today()):null;
     const cls=d==null?'':d>STALE_BAD?'bad':d>STALE_WARN?'warn':'ok';
@@ -677,11 +697,11 @@ $('fu-list').addEventListener('change',e=>{
 
 /* ---------- Settings ---------- */
 function renderList(kind){
-  const arr=db[kind];
-  $('s-'+kind).innerHTML=arr.length?arr.map((x,i)=>`<div class="list-item"><span>${esc(x)}</span><button type="button" data-kind="${kind}" data-i="${i}">Remove</button></div>`).join(''):'<div class="hint">None</div>';
+  const arr=kind==='stores'?[...db[kind]].sort((a,b)=>cmpName(storeGroup(a),storeGroup(b))||cmpName(a,b)):db[kind];
+  $('s-'+kind).innerHTML=arr.length?arr.map(x=>`<div class="list-item"><span>${esc(x)}</span><button type="button" data-kind="${kind}" data-v="${esc(x)}">Remove</button></div>`).join(''):'<div class="hint">None</div>';
 }
 function renderSettings(){
-  $('s-rep').value=db.rep||''; renderList('stores'); renderList('tasks');
+  $('s-rep').value=db.rep||''; renderList('stores'); $('s-store-count').textContent=`(${db.stores.length})`; renderList('tasks');
   let bytes=0;try{bytes=(localStorage.getItem(KEY)||'').length*2;}catch(e){}
   $('s-usage').textContent=`${db.visits.length} visit${db.visits.length===1?'':'s'} saved · ${bytes>1048576?(bytes/1048576).toFixed(1)+' MB':Math.ceil(bytes/1024)+' KB'} used (approx. 5 MB available)`;
   $('hdr-sub').textContent='';
@@ -694,7 +714,7 @@ $('s-store-new').addEventListener('keydown',e=>{if(e.key==='Enter')addItem('stor
 $('s-task-new').addEventListener('keydown',e=>{if(e.key==='Enter')addItem('tasks','s-task-new');});
 $('view-settings').addEventListener('click',async e=>{
   const b=e.target.closest('[data-kind]');if(!b)return;
-  const kind=b.dataset.kind,i=+b.dataset.i,name=db[kind][i];
+  const kind=b.dataset.kind,name=b.dataset.v,i=db[kind].indexOf(name);if(i<0)return;
   if(!await ask(`Remove "${name}"?${kind==='stores'?' Past visits to this store are kept.':''}`,{ok:'Remove',danger:true}))return;
   db[kind].splice(i,1);save();renderList(kind);renderSelects();renderTasks(getForm(true).tasks);
 });
